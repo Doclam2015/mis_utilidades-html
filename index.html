@@ -6,32 +6,32 @@
 <title>Redactor WhatsApp</title>
 <style>
 :root{
-  --bg:#F4F6F9;--sur:#FFFFFF;--sur2:#EEF1F5;
-  --bdr:#CDD3DC;--txt:#1C2331;--txt2:#4A5568;--txt3:#8896A8;
-  --acc:#1A4A7A;--acc2:#2E6DB4;--acc3:#EBF2FB;
-  --grn:#15693A;--grn2:#EDFAF3;
-  --red:#B91C1C;
-  --amb:#92400E;--amb2:#FFFBEB;
-  --rad:12px;--rad2:8px;
-  --sh:0 2px 8px rgba(0,0,0,.07);
+--bg:#F4F6F9;--sur:#FFFFFF;--sur2:#EEF1F5;
+--bdr:#CDD3DC;--txt:#1C2331;--txt2:#4A5568;--txt3:#8896A8;
+--acc:#1A4A7A;--acc2:#2E6DB4;--acc3:#EBF2FB;
+--grn:#15693A;--grn2:#EDFAF3;
+--rojo:#B91C1C;
+--amb:#92400E;--amb2:#FFFBEB;
+--rad:12px;--rad2:8px;
+--sh:0 2px 8px rgba(0,0,0,.07);
 }
 [data-theme=dark]{
-  --bg:#0D1117;--sur:#161B22;--sur2:#1C2230;
-  --bdr:#2D3748;--txt:#E2E8F0;--txt2:#A0AEC0;--txt3:#5A6A7E;
-  --acc:#4A90D9;--acc2:#63A8F0;--acc3:#0D2340;
-  --grn:#34D399;--grn2:#052E16;
-  --red:#F87171;
-  --amb:#FCD34D;--amb2:#1C1500;
+--bg:#0D1117;--sur:#161B22;--sur2:#1C2230;
+--bdr:#2D3748;--txt:#E2E8F0;--txt2:#A0AEC0;--txt3:#5A6A7E;
+--acc:#4A90D9;--acc2:#63A8F0;--acc3:#0D2340;
+--grn:#34D399;--grn2:#052E16;
+--rojo:#F87171;
+--amb:#FCD34D;--amb2:#1C1500;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--txt);font-family:Georgia,serif;font-size:15px;}
 
 #header{
-  position:sticky;top:0;z-index:50;
-  background:var(--sur);border-bottom:1px solid var(--bdr);
-  padding:12px 16px 10px;
-  display:flex;align-items:center;justify-content:space-between;
-  box-shadow:var(--sh);
+position:sticky;top:0;z-index:50;
+background:var(--sur);border-bottom:1px solid var(--bdr);
+padding:12px 16px 10px;
+display:flex;align-items:center;justify-content:space-between;
+box-shadow:var(--sh);
 }
 #header h1{font-size:16px;font-weight:bold;color:var(--acc);letter-spacing:-.3px;}
 #header p{font-size:11px;color:var(--txt3);margin-top:1px;}
@@ -51,13 +51,13 @@ margin-bottom:14px;box-shadow:var(--sh);
 }
 .card-title{
 font-size:11px;font-weight:bold;color:var(--acc2);
-text-transform:uppercase;letter-spacing:.07em;
-margen inferior: 12px; display: flex; alineación de elementos: centro; espacio: 6px;
+transformación de texto: mayúsculas; espacio entre letras: .07em;
+margen inferior: 12px; pantalla: flexible; alineación de elementos: centro; espacio: 6px;
 }
 .card-title span{font-size: 14px;}
 
-label{display: block;font-size: 12px;color: var(--txt2); margen inferior: 4px; font-weight: negrita;}
-input[type=password], textarea{
+etiqueta{pantalla: bloque;tamaño de fuente: 12px;color: var(--txt2); margen inferior: 4px; peso de fuente: negrita;}
+entrada[tipo=contraseña], área de texto{
 ancho: 100%; relleno: 9px 11px; radio de borde: var(--rad2);
 borde: 1.5px sólido var(--bdr); fondo: var(--sur2);
 color:var(--txt);font-size:13px;font-family:Georgia,serif;
