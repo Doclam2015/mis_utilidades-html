@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Redactor WhatsApp</title>
+<style>
+:root{
+  --bg:#F4F6F9;--sur:#FFFFFF;--sur2:#EEF1F5;
+  --bdr:#CDD3DC;--txt:#1C2331;--txt2:#4A5568;--txt3:#8896A8;
+  --acc:#1A4A7A;--acc2:#2E6DB4;--acc3:#EBF2FB;
+  --grn:#15693A;--grn2:#EDFAF3;
+  --red:#B91C1C;
+  --amb:#92400E;--amb2:#FFFBEB;
+  --rad:12px;--rad2:8px;
+  --sh:0 2px 8px rgba(0,0,0,.07);
+}
+[data-theme=dark]{
+  --bg:#0D1117;--sur:#161B22;--sur2:#1C2230;
+  --bdr:#2D3748;--txt:#E2E8F0;--txt2:#A0AEC0;--txt3:#5A6A7E;
+  --acc:#4A90D9;--acc2:#63A8F0;--acc3:#0D2340;
+  --grn:#34D399;--grn2:#052E16;
+  --red:#F87171;
+  --amb:#FCD34D;--amb2:#1C1500;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--txt);font-family:Georgia,serif;font-size:15px;}
+
+#header{
+  position:sticky;top:0;z-index:50;
+  background:var(--sur);border-bottom:1px solid var(--bdr);
+  padding:12px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:var(--sh);
+}
+#header h1{font-size:16px;font-weight:bold;color:var(--acc);letter-spacing:-.3px;}
+#header p{font-size:11px;color:var(--txt3);margin-top:1px;}
+#theme-btn{
+width:36px;height:36px;border-radius:50%;
+border:1.5px solid var(--bdr);background:var(--sur2);
+font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+touch-action:manipulation;
+}
+
+#main{padding:14px 14px 40px;max-width:700px;margin:0 auto;}
+
+.card{
+background:var(--sur);border-radius:var(--rad);
+border:1px solid var(--bdr);padding:16px;
+margin-bottom:14px;box-shadow:var(--sh);
+}
+.card-title{
+font-size:11px;font-weight:bold;color:var(--acc2);
+text-transform:uppercase;letter-spacing:.07em;
+margen inferior: 12px; display: flex; alineación de elementos: centro; espacio: 6px;
+}
+.card-title span{font-size: 14px;}
+
+label{display: block;font-size: 12px;color: var(--txt2); margen inferior: 4px; font-weight: negrita;}
+input[type=password], textarea{
+ancho: 100%; relleno: 9px 11px; radio de borde: var(--rad2);
+borde: 1.5px sólido var(--bdr); fondo: var(--sur2);
+color:var(--txt);font-size:13px;font-family:Georgia,serif;
+outline:none;transition:border-color .15s;
+-webkit-appearance:none;
+}
+input:focus,textarea:focus{border-color:var(--acc2);}
+textarea{resize:vertical;line-height:1.6;}
+.campo{margin-bottom:12px;}
+.hint{font-size:11px;color:var(--txt3);margin-top:4px;line-height:1.5;}
+
+/* TONOS */
+.tono-group{display:flex;gap:6px;flex-wrap:wrap;}
+.tono-btn{
+  padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;
+  border:1.5px solid var(--bdr);background:var(--sur2);color:var(--txt2);
+  cursor:pointer;touch-action:manipulation;transition:all .14s;
+  font-family:Georgia,serif;
+}
+.tono-btn.on{background:var(--acc);border-color:var(--acc);color:#fff;}
+
+/* BOTONES */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 18px;border-radius:var(--rad2);border:none;
+  font-size:13px;font-weight:bold;font-family:Georgia,serif;
+  cursor:pointer;touch-action:manipulation;transition:all .15s;
+}
+.btn-pri{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(26,74,122,.28);}
+.btn-pri:active{transform:scale(.97);}
+.btn-sec{background:var(--sur2);color:var(--txt);border:1.5px solid var(--bdr);}
+.btn-full{width:100%;justify-content:center;}
+
+/* KEY */
+.key-row{display:flex;gap:8px;align-items:center;}
+.key-row input{flex:1;font-family:monospace;font-size:12px;}
+.key-row button{flex-shrink:0;padding:8px 14px;border-radius:var(--rad2);border:none;
+  background:var(--acc);color:#fff;font-weight:bold;cursor:pointer;font-size:13px;
+  touch-action:manipulation;}
+.key-ok{font-size:11px;color:var(--grn);margin-top:4px;}
+.key-no{font-size:11px;color:var(--red);margin-top:4px;}
+
+/* SPIN */
+.spin{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;
+}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* RESULTADO */
+#resultado-card{display:none;}
+#resultado-card.show{display:block;}
+.resultado-box{
+  background:var(--sur2);border-radius:var(--rad2);
+  border:1px solid var(--bdr);padding:14px;
+  font-size:13px;line-height:1.8;color:var(--txt);
+  font-family:Georgia,serif;white-space:pre-wrap;word-break:break-word;
+  min-height:80px;
+}
+.copy-btn{
+  margin-top:10px;width:100%;padding:11px;
+  border-radius:var(--rad2);border:none;
+  background:var(--acc);color:#fff;
+  font-size:14px;font-weight:bold;font-family:Georgia,serif;
+  cursor:pointer;touch-action:manipulation;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.copy-btn.copied{background:var(--grn);}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--txt);color:var(--bg);
+  padding:9px 20px;border-radius:20px;font-size:13px;
+  z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;
+}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>💬 Redactor WhatsApp</h1>
+    <p>Mensajes para cualquier contexto</p>
+  </div>
+  <button id="theme-btn" onclick="toggleTheme()">🌙</button>
+</div>
+
+<div id="main">
+
+  <!-- API KEY -->
+  <div class="card">
+    <div class="card-title" style="cursor:pointer;margin-bottom:0;" onclick="toggleKey()">
+      <span>🔑</span> API Key Anthropic
+      <span style="margin-left:auto;font-size:13px;" id="key-arrow">▼</span>
+    </div>
+    <div id="key-body" style="display:none;margin-top:12px;">
+      <div class="key-row">
+        <input type="password" id="inp-key" placeholder="sk-ant-...">
+        <button onclick="saveKey()">Guardar</button>
+      </div>
+      <div id="key-status"></div>
+    </div>
+  </div>
+
+  <!-- CONTEXTO + TONOS -->
+  <div class="card">
+    <div class="card-title"><span>✍️</span> Mensaje</div>
+    <div class="campo">
+      <label>Contexto</label>
+      <textarea id="ctx" rows="7"
+        placeholder="Describe qué quieres comunicar, a quién, y cómo quieres cerrar. Puedes escribir en puntos o texto libre — la IA redactará el mensaje completo."></textarea>
+    </div>
+    <div class="campo">
+      <label>Tono</label>
+      <div class="tono-group">
+        <button class="tono-btn on" data-t="natural"      onclick="setTono(this)">Natural</button>
+        <button class="tono-btn"    data-t="formal"       onclick="setTono(this)">Formal</button>
+        <button class="tono-btn"    data-t="amigable"     onclick="setTono(this)">Amigable</button>
+        <button class="tono-btn"    data-t="directo"      onclick="setTono(this)">Directo</button>
+        <button class="tono-btn"    data-t="empatico"     onclick="setTono(this)">Empático</button>
+        <button class="tono-btn"    data-t="convincente"  onclick="setTono(this)">Convincente</button>
+        <button class="tono-btn"    data-t="breve"        onclick="setTono(this)">Breve</button>
+        <button class="tono-btn"    data-t="humoristico"  onclick="setTono(this)">Humorístico</button>
+        <button class="tono-btn"    data-t="disculpa"     onclick="setTono(this)">Disculpa</button>
+        <button class="tono-btn"    data-t="agradecido"   onclick="setTono(this)">Agradecido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTONES -->
+  <button class="btn btn-pri btn-full" id="btn-generar" onclick="generarMensaje()" style="margin-bottom:8px;padding:13px;">
+    🤖 Generar mensaje
+  </button>
+  <button class="btn btn-sec btn-full" onclick="limpiar()" style="margin-bottom:14px;">
+    🗑️ Limpiar
+  </button>
+
+  <!-- RESULTADO -->
+  <div class="card" id="resultado-card">
+    <div class="card-title"><span>✉️</span> Mensaje listo para copiar</div>
+    <div class="resultado-box" id="resultado-texto"></div>
+    <button class="copy-btn" id="copy-btn" onclick="copiar()">
+      📋 Copiar mensaje
+    </button>
+  </div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+var DARK = false;
+var tono = 'natural';
+var KEY  = localStorage.getItem('wa_personal_key') || '';
+
+window.addEventListener('load', function() {
+  actualizarKeyStatus();
+  if (!KEY) {
+    document.getElementById('key-body').style.display = 'block';
+    document.getElementById('key-arrow').textContent  = '▲';
+  }
+});
+
+/* TEMA */
+function toggleTheme() {
+  DARK = !DARK;
+  document.documentElement.setAttribute('data-theme', DARK ? 'dark' : '');
+  document.getElementById('theme-btn').textContent = DARK ? '☀️' : '🌙';
+}
+
+/* KEY */
+function toggleKey() {
+  var b = document.getElementById('key-body');
+  var a = document.getElementById('key-arrow');
+  var show = b.style.display === 'none';
+  b.style.display = show ? 'block' : 'none';
+  a.textContent   = show ? '▲' : '▼';
+}
+function saveKey() {
+  var v = document.getElementById('inp-key').value.trim();
+  if (!v) { toast('Escribe la API Key'); return; }
+  KEY = v;
+  localStorage.setItem('wa_personal_key', KEY);
+  document.getElementById('inp-key').value = '';
+  actualizarKeyStatus();
+  document.getElementById('key-body').style.display = 'none';
+  document.getElementById('key-arrow').textContent  = '▼';
+  toast('API Key guardada');
+}
+function actualizarKeyStatus() {
+  var el = document.getElementById('key-status');
+  if (!el) return;
+if (KEY && KEY.length > 20) {
+el.className = 'key-ok';
+el.textContent = 'Configurada — ...' + KEY.slice(-4);
+} else {
+el.className = 'key-no';
+el.textContent = 'Sin clave API';
+}
+}
+
+/* TONO */
+function setTono(btn) {
+document.querySelectorAll('.tono-btn').forEach(function(b){ b.classList.remove('on'); });
+btn.classList.add('on');
+tono = btn.dataset.t;
+}
+
+/* GENERAR */
+function generarMensaje() {
+var ctx = document.getElementById('ctx').value.trim();
+if (!ctx) { toast('Escribe el contexto del mensaje'); return; }
+if (!KEY) {
+toast('Configura la API Key primero');
+document.getElementById('key-body').style.display = 'block';
+document.getElementById('key-arrow').textContent = '▲';
+return;
+}
+
+var btn = document.getElementById('btn-generar');
+btn.innerHTML = '<span class="spin"></span> Generando…';
+btn.disabled  = true;
+
+var system = 'Eres un asistente experto en redaccion de mensajes de WhatsApp.'
++ ' Redactas mensajes autenticos, naturales y bien escritos para cualquier contexto personal o profesional.'
++ ' El mensaje debe sonar como escrito por una persona real, no por una IA.'
++ ' Usa formato WhatsApp cuando sea util: *negrita* para enfasis puntual.'
++ ' No abuses del formato — solo donde realmente aporte claridad.'
++ ' No uses frases hechas ni lenguaje corporativo innecesario.'
++ ' Devuelve UNICAMENTE el mensaje listo para enviar, sin explicaciones ni comillas.';
+
+var userMsg = 'Redacta un mensaje de WhatsApp con el siguiente contexto.\n\n'
++ 'TONO: ' + tono + '\n\n'
++ 'CONTEXTO:\n' + ctx + '\n\n'
++ 'El mensaje debe sonar autentico y en tono ' + tono + '.'
++ ' Incluye saludo y cierre si corresponde al contexto.'
++ ' Sin titulos, sin secciones, sin explicaciones.';
+
+fetch('https://api.anthropic.com/v1/messages', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'x-api-key': KEY,
+'anthropic-version': '2023-06-01',
+'anthropic-dangerous-direct-browser-access': 'true'
+},
+body: JSON.stringify({
+model: 'claude-haiku-4-5-20251001',
+max_tokens: 800,
+system: system,
+messages: [{ role: 'user', content: userMsg }]
+})
+})
+.then(function(r) { return r.json(); })
+.then(function(d) {
+btn.innerHTML = '🤖 Generar mensaje';
+btn.disabled = falso;
+if (d.error) { brindis('Error: ' + d.error.message); devolver; }
+if (!d.content || !d.content[0]) { brindis('Respuesta vacia'); devolver; }
+<!DOCTYPE html>
+document.getElementById('resultado-texto').textContent = msg;
+var tarjeta = document.getElementById('resultado-tarjeta');
+card.classList.add('mostrar');
+card.scrollIntoView({ comportamiento: 'suave', bloque: 'inicio' });
+document.getElementById('copy-btn').textContent = '📋 Copiar mensaje';
+document.getElementById('copiar-btn').classList.remove('copiado');
+brindis('Mensaje generado');
+})
+.catch(función(es) {
+btn.innerHTML = '🤖 Generar mensaje';
+btn.disabled = falso;
+brindis('Error: ' + e.message);
+});
+}
+
+/* COPIAR */
+función de copia() {
+var texto = document.getElementById('resultado-texto').textContent;
+var btn = document.getElementById('copiar-btn');
+función alternativa() {
+var ta = document.createElement('textarea');
+ta.valor = texto;
+ta.style.cssText = 'posición:fija;izquierda:-9999px;top:0;';
+documento.body.appendChild(ta);
+ta.focus(); ta.select();
+document.execCommand('copiar');
+document.body.removeChild(ta);
+btn.textContent = '✅ Copiado';
+btn.classList.add('copiado');
+toast('Pega directamente en WhatsApp');
+setTimeout(function(){ btn.textContent='📋 Copiar mensaje'; btn.classList.remove('copiado'); }, 2500);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(texto).entonces(función() {
+btn.textContent = '✅ Copiado';
+btn.classList.add('copiado');
+brindis('Pega directamente en WhatsApp');
+setTimeout(function(){ btn.textContent='📋 Copiar mensaje'; btn.classList.remove('copiado'); }, 2500);
+}).catch(respaldo);
+} else { respaldo(); }
+}
+
+/*BORRAR*/
+función limpiar() {
+document.getElementById('ctx').value = '';
+document.getElementById('resultado-card').classList.remove('show');
+document.querySelectorAll('.tono-btn').forEach(function(b){ b.classList.remove('on'); });
+document.querySelector('.tono-btn[data-t="natural"]').classList.add('on');
+tono = 'natural';
+toast('Limpiado');
+}
+
+/* TOAST */
+var _tt;
+function toast(msg) {
+var t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(_tt);
+_tt = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+</script>
+</body>
+</html>
